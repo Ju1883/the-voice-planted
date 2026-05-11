@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Voice Planted">
+<meta name="theme-color" content="#0D0A06">
+<title>The Voice Planted</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0D0A06;
+    --gold:    #C9A84C;
+    --gold-dim:#7A5E28;
+    --cream:   #F0E6CC;
+    --muted:   #6A5535;
+  }
+
+  html { height: 100%; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--bg);
+    color: var(--cream);
+    min-height: 100%;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 2.4rem;
+    padding-top: max(2rem, env(safe-area-inset-top));
+    padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    position: relative;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 45vh;
+    background: radial-gradient(ellipse 120% 100% at 50% 0%,
+      rgba(201,168,76,0.11) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 30vh;
+    background: radial-gradient(ellipse 100% 80% at 50% 100%,
+      rgba(201,168,76,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    z-index: 1;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .ornament-top {
+    color: var(--gold-dim);
+    font-size: 1.1rem;
+    letter-spacing: 0.5em;
+    margin-bottom: 1.3rem;
+    opacity: 0.7;
+  }
+
+  .title-line1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    color: var(--cream);
+    letter-spacing: 0.22em;
+    line-height: 1;
+  }
+
+  .title-line2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.22em;
+    margin-bottom: 0.55rem;
+  }
+
+  .kjv-label {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 1.5rem;
+  }
+
+  .divider {
+    width: 44px;
+    height: 1px;
+    background: var(--gold-dim);
+    margin: 0 auto 1.5rem;
+    opacity: 0.5;
+  }
+
+  .day-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.45em;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .verse-text {
+    font-size: 1.5rem;
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.75;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+
+  .verse-ref {
+    font-family: 'Cinzel', serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    margin-bottom: 0.3rem;
+  }
+
+  .verse-version {
+    font-size: 0.72rem;
+    font-style: italic;
+    color: var(--gold-dim);
+    letter-spacing: 0.08em;
+  }
+
+  .ornament-bottom {
+    font-size: 1.2rem;
+    color: var(--gold-dim);
+    opacity: 0.45;
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="ornament-top">✦ &thinsp; ✦ &thinsp; ✦</div>
+  <div class="title-line1">THE VOICE</div>
+  <div class="title-line2">PLANTED</div>
+  <div class="kjv-label">King James Bible</div>
+  <div class="divider"></div>
+  <div class="day-label" id="dayLabel"></div>
+  <div class="verse-text" id="verseText"></div>
+  <div class="verse-ref"  id="verseRef"></div>
+  <div class="verse-version">King James Version</div>
+  <div class="ornament-bottom">❧</div>
+</div>
+
+<script>
+  const VERSES = [
+    { ref: 'John 3:16',        text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
+    { ref: 'Psalm 23:1',       text: 'The LORD is my shepherd; I shall not want.' },
+    { ref: 'Philippians 4:13', text: 'I can do all things through Christ which strengtheneth me.' },
+    { ref: 'Proverbs 3:5',     text: 'Trust in the LORD with all thine heart; and lean not unto thine own understanding.' },
+    { ref: 'Isaiah 40:31',     text: 'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.' },
+    { ref: 'Romans 8:28',      text: 'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.' },
+    { ref: 'Jeremiah 29:11',   text: 'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.' }
+  ];
+
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const day = new Date().getDay();
+  document.getElementById('dayLabel').textContent = DAYS[day].toUpperCase();
+  document.getElementById('verseText').textContent = VERSES[day].text;
+  document.getElementById('verseRef').textContent  = VERSES[day].ref;
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
